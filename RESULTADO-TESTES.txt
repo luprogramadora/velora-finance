@@ -1,0 +1,71 @@
+VELORA — auditoria desta recuperação
+
+VELORA - Finance reconstruído (11.6.1)
+VELORA - Accounts Engine atualizado 11.6.3
+VELORA - Cards Engine atualizado 12.3.5
+Auditoria recuperada: 34/34
+VELORA: 34/34 testes aprovados.
+Armazenamento original restaurado.
+OK: Armazenamento inicial vazio
+OK: Resumo mensal
+OK: Limite para depósito
+OK: Reserva descontada
+OK: Bloqueio de nova despesa
+OK: Permissão despesa dentro do saldo
+OK: Pendente não consome reserva
+OK: Proteção ao reduzir receita
+OK: Proteção ao excluir receita
+OK: Proteção ao aumentar despesa
+OK: Proteção ao alterar data
+OK: Sem mutação ao validar
+OK: Retirada refletida
+OK: Cobrança automática
+OK: Sem duplicação
+OK: Recorrência futura
+OK: Avulsa não se repete
+OK: Bloqueia conta que compromete reserva
+OK: Conta bloqueada permanece pendente
+OK: Pagamento variável atualizado
+OK: Histórico pagamento
+OK: Desfazer pagamento
+OK: Editar cobrança individual
+OK: Cancelamento mensal persistente
+OK: Próximos meses continuam
+OK: Encerramento impede cobrança
+OK: Fevereiro comum
+OK: Fevereiro bissexto
+OK: Limites individuais
+OK: Limite insuficiente bloqueado
+OK: Pagamento integral
+OK: Pagamento duplicado bloqueado
+OK: Estorno restaura limite comprometido
+OK: Estorno duplicado bloqueado
+OK: Backup estrutura
+Testes adicionais: 35/35
+
+OK HTML, IDs, caminhos relativos: index.html
+OK IDs exigidos pelos scripts: index.html
+OK HTML, IDs, caminhos relativos: pages/cartoes.html
+OK IDs exigidos pelos scripts: pages/cartoes.html
+OK HTML, IDs, caminhos relativos: pages/contas.html
+OK IDs exigidos pelos scripts: pages/contas.html
+OK HTML, IDs, caminhos relativos: pages/despesas.html
+OK IDs exigidos pelos scripts: pages/despesas.html
+OK HTML, IDs, caminhos relativos: pages/objetivos.html
+OK IDs exigidos pelos scripts: pages/objetivos.html
+OK HTML, IDs, caminhos relativos: pages/receitas.html
+OK IDs exigidos pelos scripts: pages/receitas.html
+OK sintaxe: accounts-engine.js
+OK sintaxe: accounts.js
+OK sintaxe: app.js
+OK sintaxe: cards-engine.js
+OK sintaxe: cards.js
+OK sintaxe: charts.js
+OK sintaxe: dashboard.js
+OK sintaxe: finance.js
+OK sintaxe: goals.js
+OK sintaxe: storage.js
+OK sintaxe: transactions.js
+23/23 verificações estruturais aprovadas.
+
+Teste interativo Playwright: NÃO EXECUTADO. O Chromium do ambiente não possui o binário necessário (/usr/lib/chromium/chromium). O script foi incluído para testes futuros; não confundir a auditoria de motor/estrutura com validação visual.

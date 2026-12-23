@@ -1,0 +1,24 @@
+"use strict";
+document.addEventListener("DOMContentLoaded",()=>{
+ const {$,esc,money,today,date,opts,field,select,textarea,form,button,card}=UI,A=VeloraAccounts;
+ $("accountMonth").value=today().slice(0,7);$("filterAccountCategory").innerHTML='<option value="">Todas</option>'+opts(A.categories);
+ const statuses={paid:"Paga",pending:"Pendente",overdue:"Atrasada"};
+ const month=()=>{const [y,m]=$("accountMonth").value.split("-").map(Number);return [m,y];};
+ function move(n){const [m,y]=month(),d=new Date(y,m-1+n,1);$("accountMonth").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render();}
+ function edit(item){const [m,y]=month();const key=$("accountMonth").value;
+ let fields=field("Nome da conta","name",item?.description)+field("Valor previsto (R$)","amount",item?.expectedAmount??item?.amount??"","number","required min=.01 step=.01")+select("Categoria","category",A.categories,item?.category)+field("Vencimento","dueDate",item?.dueDate||(key===today().slice(0,7)?today():key+"-01"),"date");
+ if(!item)fields+=select("Tipo","type",[["single","Avulsa"],["recurring","Recorrente"]],"single")+select("Valor","valueType",[["fixed","Fixo"],["variable","Variável"]],"fixed")+field("Último vencimento (opcional)","endDate","","date","");
+ fields+=textarea("Observações","notes",item?.notes);
+ form(item?"Editar cobrança do mês":"Nova conta",fields,data=>{if(item)A.editOccurrence(item.id,data);else{A.createAccount(data);$("accountMonth").value=data.dueDate.slice(0,7);}render();});}
+ function pay(item){form("Confirmar pagamento",field("Valor pago (R$)","amount",item.amount,"number","required min=.01 step=.01")+field("Data do pagamento","date",today(),"date",'required max="'+today()+'"')+select("Forma de pagamento","method",["Pix","Dinheiro","Débito","Boleto","Transferência","Débito automático","Outros"])+textarea("Observações","notes"),data=>{A.payAccount(item.id,data);render();});}
+ function render(){const [m,y]=month();if(!m||!y)return;const s=A.getSummary(m,y);$("accountMetrics").innerHTML=card("Total do mês",money(s.total*100))+card("Pagas",money(s.paid*100),"positive")+card("A vencer",money(s.pending*100))+card("Atrasadas",money(s.overdue*100),"negative");$("accountProgressText").textContent=s.progress+"% · "+s.paidCount+"/"+s.totalCount+" contas";$("accountsProgressFill").style.width=s.progress+"%";
+ const q=$("searchAccount").value.toLowerCase(),category=$("filterAccountCategory").value,status=$("filterAccountStatus").value,type=$("filterAccountType").value;
+ const items=s.items.filter(x=>(!q||x.description.toLowerCase().includes(q))&&(!category||x.category===category)&&(!status||A.getStatus(x)===status)&&(!type||x.accountType===type)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+ $("accountRows").innerHTML=items.map(x=>{const st=A.getStatus(x);return '<tr><td><strong>'+esc(x.description)+'</strong><br><small>'+(x.accountType==="recurring"?"Recorrente":"Avulsa")+' · '+(x.valueType==="variable"?"Variável":"Fixa")+'</small></td><td>'+esc(x.category)+'</td><td>'+date(x.dueDate)+'</td><td>'+money(x.amount*100)+'</td><td><span class="status-badge '+st+'">'+statuses[st]+'</span></td><td><div class="row-actions">'+(st==="paid"?button("Desfazer","undo",x.id):button("Pagar","pay",x.id,"btn-primary")+button("Editar","edit",x.id)+button(x.accountType==="single"?"Excluir":"Cancelar mês","cancel",x.id)+(x.accountType==="recurring"?button("Encerrar","end",x.id):""))+'</div></td></tr>';}).join("")||'<tr><td colspan="6">Nenhuma conta neste período.</td></tr>';
+ $("upcomingAccounts").innerHTML=A.getUpcoming().map(x=>'<p>'+esc(x.description)+' · '+date(x.dueDate)+' · '+money(x.amount*100)+'</p>').join("")||'<p>Nenhuma conta nos próximos sete dias.</p>';
+ $("accountHistory").innerHTML=A.getHistory().map(x=>'<tr><td>'+esc(x.description)+'</td><td>'+date(x.paymentDate)+'</td><td>'+esc(x.paymentMethod)+'</td><td>'+money(x.amount*100)+'</td></tr>').join("")||'<tr><td colspan="4">Nenhum pagamento registrado.</td></tr>';
+ }
+ $("newAccount").onclick=()=>edit();$("previousAccountMonth").onclick=()=>move(-1);$("nextAccountMonth").onclick=()=>move(1);["accountMonth","filterAccountCategory","filterAccountStatus","filterAccountType","searchAccount"].forEach(id=>$(id).addEventListener(id==="searchAccount"?"input":"change",render));
+ $("accountRows").onclick=e=>{const b=e.target.closest("button[data-action]");if(!b)return;const item=VeloraStorage.findById("transactions",b.dataset.id);if(!item)return;try{switch(b.dataset.action){case"edit":edit(item);break;case"pay":pay(item);break;case"undo":if(confirm("Desfazer o pagamento?"))A.undoPayment(item.id);break;case"cancel":if(confirm("Cancelar esta cobrança?"))A.cancelOccurrence(item.id);break;case"end":if(confirm("Encerrar esta recorrência a partir deste mês? Os pagamentos anteriores serão mantidos."))A.endRecurrence(item.id);break;}render();}catch(err){alert(err.message);}};
+ render();
+});
